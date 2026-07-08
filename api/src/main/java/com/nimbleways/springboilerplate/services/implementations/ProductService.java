@@ -46,4 +46,36 @@ public class ProductService {
             pr.save(p);
         }
     }
+
+    public void processProduct(Product p) { 
+        
+            if (p.getType().equals("NORMAL")) {
+                if (p.getAvailable() > 0) {
+                    p.setAvailable(p.getAvailable() - 1);
+                    pr.save(p);
+                } else {
+                    int leadTime = p.getLeadTime();
+                    if (leadTime > 0) {
+                        notifyDelay(leadTime, p);
+                    }
+                }
+            } else if (p.getType().equals("SEASONAL")) {
+                // Add new season rules
+                if ((LocalDate.now().isAfter(p.getSeasonStartDate()) && LocalDate.now().isBefore(p.getSeasonEndDate())
+                        && p.getAvailable() > 0)) {
+                    p.setAvailable(p.getAvailable() - 1);
+                    pr.save(p);
+                } else {
+                    handleSeasonalProduct(p);
+                }
+            } else if (p.getType().equals("EXPIRABLE")) {
+                if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
+                    p.setAvailable(p.getAvailable() - 1);
+                    pr.save(p);
+                } else {
+                    handleExpiredProduct(p);
+                }
+            }
+            }
+        
 }
